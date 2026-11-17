@@ -38,6 +38,8 @@ When it ends, read the list under "step(s) need attention" (see [Warnings](#warn
 
 - [ ] Open a new terminal. Your GitHub SSH key is already in `~/.ssh`, from 1Password, and git signs with it.
 - [ ] `gh auth login`. Never `gh auth setup-git`: gh already uses SSH, and it would write into this repo.
+- [ ] `dev vland` (or `dev np`): clones the home repo into `~/Developer` and goes there. Any other repo, the first
+      time you need it: `dev <repo>` or `dev <owner>/<repo>` (TAB lists them once gh is signed in).
 - [ ] **App Store apps:** if they were skipped, sign in to the App Store, then `mise run bootstrap`.
 - [ ] **Ardia:** wait until `Ardia Sync` shows up in iCloud Drive. Then, in each profile, turn sync on, pick
       that folder and enter the recovery phrase. Sign in again to sites and connected accounts.
@@ -54,6 +56,7 @@ When it ends, read the list under "step(s) need attention" (see [Warnings](#warn
 | could not save the token in the Keychain | run the install command again |
 | `~/.<name>` was not written | a 1Password item a template names is missing (see [Secrets](#change-or-add-a-secret)) |
 | druk theme was not installed | `mise run bootstrap`, or install it from druk's extensions panel |
+| Finder's favorites were not set | if the Command Line Tools are missing, `xcode-select --install`; then `mise run bootstrap` |
 
 `mise run bootstrap` repeats only the last steps (secrets, druk's themes, App Store apps); the install
 command, or `mise bootstrap --update`, repeats everything. Both are safe to run again.

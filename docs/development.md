@@ -16,7 +16,7 @@ steps on a Mac, see the [runbook](runbook.md).
 | macOS settings (Dock, Finder, `defaults`) | `[bootstrap.macos.*]` | `mise bootstrap` |
 | oh-my-zsh, powerlevel10k, zsh-autosuggestions | `[bootstrap.repos]` | `mise bootstrap` |
 | Config files, symlinked into `~` | `[dotfiles]` | `mise bootstrap`, `mise dot apply` |
-| Secrets, druk's themes, App Store apps on a new Mac | `scripts/post-bootstrap.sh` | `[tasks.bootstrap]`, at the end |
+| Secrets, `~/Developer`'s folders, Finder's favorites, druk's themes, App Store apps on a new Mac | `scripts/post-bootstrap.sh` | `[tasks.bootstrap]`, at the end |
 | What only one Mac gets | `config.<profile>.toml` | when that profile is active |
 
 ## Layout
@@ -31,6 +31,8 @@ steps on a Mac, see the [runbook](runbook.md).
 | `config/<tool>/` | config files, symlinked into `~` |
 | `config/secrets/{shared,<profile>}/<name>.tpl` | templates of secret files: `op://` references, never values |
 | `scripts/post-bootstrap.sh` | what mise can't declare |
+| `scripts/finder-favorites.swift` | sets Finder's sidebar Favorites; `post-bootstrap.sh` names them |
+| `config/dev/dev-path` | behind `dev`: where a repo lives under `~/Developer`, cloned the first time |
 | `mise.toml` | the project's tasks (`check`, `lock`, `test:*`) and the tools they use |
 | `tests/` | the VM tests and their fake services |
 
@@ -57,6 +59,26 @@ mise -E personal dot status           # only the symlinks
 - On a Mac that doesn't use this config yet, prefix them with `MISE_CONFIG_DIR=$PWD/config/mise`.
 - Turn auto-install off before `mise exec` against this config (`MISE_EXEC_AUTO_INSTALL=false
   MISE_AUTO_INSTALL=false`), or mise first installs every missing tool of the recipe.
+
+## Repos
+
+Every project lives in `~/Developer`, and nothing is cloned until it's needed: an owner's repos in
+`~/Developer/<owner>/<repo>`, and the home repos, where the work on some owners starts, at `~/Developer/<repo>`.
+
+| Mac | `DEVELOPER_HOMES` | `DEVELOPER_OWNERS` |
+| --- | --- | --- |
+| personal | `rqbazan/vland` (variableland, withvariablelab) | `rqbazan variableland withvariablelab` |
+| work | `rqbazan/np` (nullplatform) | `nullplatform` |
+
+- Both are `[env]` of `config.<profile>.toml`, lists separated by spaces. `post-bootstrap.sh` creates
+  `~/Developer/<owner>` for each owner. A new home or owner is a word more there.
+- A home's name can't be an owner's, nor another home's: they'd share a folder, and `dev` refuses it. rqbazan's home
+  would be, say, `rqbazan/rcrd`.
+- `dev` (a zsh function over `config/dev/dev-path`) goes to a repo, cloning it over SSH the first time: alone,
+  `~/Developer`; `dev <home>`, that home; `dev <owner>/<repo>`, `~/Developer/<owner>/<repo>`; `dev <repo>`, a
+  checkout already there, or the one owner on GitHub that has it.
+- No list of repos is kept here, so the work Mac's stay private: TAB asks GitHub (`gh repo list`, cached a day
+  in `~/.cache/dev`) once `gh auth login` is done, and offers only the checkouts before that.
 
 ## Secrets
 
@@ -92,6 +114,10 @@ mise -E personal dot status           # only the symlinks
   so a new Mac doesn't ask to trust github.com; ssh keeps writing its own lines around it. If GitHub ever
   rotates them, refresh the file from `gh api meta --jq '.ssh_keys[]'` and check the fingerprints on
   docs.github.com.
+- **Finder:** macOS has no command for the sidebar. `scripts/finder-favorites.swift` uses LSSharedFileList,
+  deprecated since 10.11 but still what Finder keeps its list with (checked on macOS 26, also over SSH); it makes
+  the Favorites exactly the list in `post-bootstrap.sh`, so one added by hand goes away on the next bootstrap.
+  Recents and Shared are another section, left alone.
 - **Claude Code:** `~/.claude` is its own. Only the status line script and the `statusLine` key of
   `settings.json` (merged) come from here.
 

@@ -23,3 +23,10 @@ load ../helpers
   run mise settings get idiomatic_version_file_enable_tools
   [[ "$output" == *node* && "$output" == *terraform* && "$output" != *go* ]]
 }
+
+@test "personal: ~/Developer has a folder per GitHub owner, and dev knows the home repos" {
+  for owner in rqbazan variableland withvariablelab; do [ -d ~/Developer/$owner ]; done
+  [ ! -e ~/Developer/nullplatform ]
+  # shellcheck disable=SC2016 # expands in that zsh
+  [ "$(terminal 'echo $DEVELOPER_HOMES $VLAND_LAB_CHECKOUTS')" = "rqbazan/vland $HOME/Developer/withvariablelab" ]
+}

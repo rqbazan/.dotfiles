@@ -1,0 +1,130 @@
+#!/bin/bash
+# Where a repo lives under ~/Developer, cloned from GitHub the first time it's asked for. Behind the `dev`
+# function in config/zsh/zshrc, which goes there. Linked to ~/.local/bin/dev-path by config/mise/config.toml.
+#
+#   dev-path                 ~/Developer
+#   dev-path <home>          a home repo of $DEVELOPER_HOMES, by its name: ~/Developer/<home>
+#   dev-path <owner>/<repo>  ~/Developer/<owner>/<repo> (or ~/Developer/<repo> for a home)
+#   dev-path <repo>          a home, a checkout already here, or the one owner of $DEVELOPER_OWNERS that has it
+#   dev-path --list          every repo it knows, for completion: the homes, the checkouts here, and with gh
+#                            signed in, the owners' repos on GitHub (cached for a day in ~/.cache/dev)
+#
+# The path goes to stdout; git's progress and the errors, to stderr. Nothing is cloned until it's asked for,
+# and no list of repos is kept in the dotfiles: GitHub has it, and only shows it to whoever may see it.
+# DEVELOPER_HOMES (owner/repo …) and DEVELOPER_OWNERS (owner …) come from config.<profile>.toml.
+set -euo pipefail
+
+root="$HOME/Developer"
+read -r -a owners <<<"${DEVELOPER_OWNERS:-}"
+read -r -a homes <<<"${DEVELOPER_HOMES:-}"
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/dev"
+
+die() { echo "dev: $1" >&2; exit 1; }
+remote() { echo "git@github.com:$1.git"; }
+
+# A home lives at ~/Developer/<repo>, beside the owners' folders: its name can't be an owner's, nor another home's.
+taken=" "
+for owner in ${owners[@]+"${owners[@]}"}; do taken="$taken$owner "; done
+for home in ${homes[@]+"${homes[@]}"}; do
+  [[ "$home" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || die "DEVELOPER_HOMES: $home isn't <owner>/<repo>"
+  case "$taken" in
+    *" ${home#*/} "*) die "DEVELOPER_HOMES: $home would take ~/Developer/${home#*/}, an owner's folder or another home's" ;;
+  esac
+  taken="$taken${home#*/} "
+done
+
+# The home (owner/repo) named $1, if any.
+home_named() {
+  local home
+  for home in ${homes[@]+"${homes[@]}"}; do
+    if [ "${home#*/}" = "$1" ] || [ "$home" = "$1" ]; then echo "$home"; return 0; fi
+  done
+  return 1
+}
+
+# Clones $1 (owner/repo) into $2 unless it's there already, then prints $2.
+checkout() {
+  if [ ! -d "$2/.git" ]; then
+    [ ! -e "$2" ] || [ -z "$(ls -A "$2")" ] || die "$2 exists and isn't a git checkout"
+    mkdir -p "$(dirname "$2")"
+    git clone "$(remote "$1")" "$2" >&2 || die "could not clone $1"
+  fi
+  echo "$2"
+}
+
+# The owners' folders here: the folders of ~/Developer that aren't checkouts themselves.
+owner_dirs() {
+  local dir
+  for dir in "$root"/*/; do
+    if [ -d "$dir" ] && [ ! -e "$dir.git" ]; then echo "${dir%/}"; fi
+  done
+}
+
+# The homes by their name, and the checkouts in the owners' folders as owner/repo.
+local_repos() {
+  local home owner dir
+  for home in ${homes[@]+"${homes[@]}"}; do echo "${home#*/}"; done
+  while read -r owner; do
+    for dir in "$owner"/*/.git; do
+      if [ -e "$dir" ]; then dir="${dir%/.git}" && echo "${dir#"$root"/}"; fi
+    done
+  done < <(owner_dirs)
+}
+
+# An owner's repos on GitHub, from the cache when it's less than a day old. Silent without gh or its sign-in.
+github_repos() {
+  local file="$cache/$1"
+  if [ -z "$(find "$file" -mtime -1 2>/dev/null)" ] && command -v gh >/dev/null 2>&1; then
+    mkdir -p "$cache"
+    if gh repo list "$1" --limit 1000 --no-archived --json name --jq ".[] | \"$1/\" + .name" \
+      >"$file.tmp" 2>/dev/null; then mv "$file.tmp" "$file"; else rm -f "$file.tmp"; fi
+  fi
+  cat "$file" 2>/dev/null || true
+}
+
+name="${1:-}"
+case "$name" in
+  "")
+    echo "$root"
+    exit 0
+    ;;
+  --list)
+    { local_repos; for owner in ${owners[@]+"${owners[@]}"}; do github_repos "$owner"; done; } | awk '!seen[$0]++'
+    exit 0
+    ;;
+esac
+[[ "$name" =~ ^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)?$ && "/$name/" != */./* && "/$name/" != */../* ]] ||
+  die "not a repo: $name (use <repo> or <owner>/<repo>)"
+
+# A home, by its name or as owner/repo: ~/Developer/<repo>.
+if home="$(home_named "$name")"; then
+  checkout "$home" "$root/${home#*/}"
+  exit 0
+fi
+
+# Any other owner/repo: ~/Developer/<owner>/<repo>.
+if [[ "$name" == */* ]]; then
+  checkout "$name" "$root/$name"
+  exit 0
+fi
+
+# A bare name: a checkout already here, or the one owner on GitHub that has it.
+found=()
+if [ -d "$root/$name/.git" ]; then found+=("$root/$name"); fi
+while read -r owner; do
+  if [ -d "$owner/$name/.git" ]; then found+=("$owner/$name"); fi
+done < <(owner_dirs)
+if [ "${#found[@]}" -eq 0 ]; then
+  [ "${#owners[@]}" -gt 0 ] || die "no $name here, and no DEVELOPER_OWNERS to look for it on GitHub"
+  for owner in "${owners[@]}"; do
+    if git ls-remote --exit-code "$(remote "$owner/$name")" HEAD >/dev/null 2>&1; then found+=("$owner/$name"); fi
+  done
+  case "${#found[@]}" in
+    0) die "no $name here, nor on GitHub under ${owners[*]}" ;;
+    1) checkout "${found[0]}" "$root/${found[0]}"; exit 0 ;;
+  esac
+elif [ "${#found[@]}" -eq 1 ]; then
+  echo "${found[0]}"
+  exit 0
+fi
+die "$name is in more than one place; say which: ${found[*]#"$root"/}"

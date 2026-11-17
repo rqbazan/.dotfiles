@@ -49,7 +49,7 @@ DISABLE_UPDATES = "1"
 FORCE_AUTOUPDATE_PLUGINS = "1"
 
 [settings]
-# every project lives under ~/Developer on both Macs (post-bootstrap.sh creates it)
+# every project lives under ~/Developer on both Macs (post-bootstrap.sh creates it and its owners' folders)
 trusted_config_paths = ["~/Developer", "~/.herdr/worktrees", "~/.dotfiles"]
 
 # ── Packages ────────────────────────────────────────────────────────────────
@@ -113,6 +113,7 @@ NSGlobalDomain = { "com.apple.swipescrolldirection" = false } # natural scrollin
 "~/.config/hunk/config.toml" = "~/.dotfiles/config/hunk/config.toml"
 "~/.config/druk/config.json" = "~/.dotfiles/config/druk/config.json"
 "~/.config/ardia/config.json" = "~/.dotfiles/config/ardia/config.json" # Ardia reads it, never writes it
+"~/.local/bin/dev-path" = "~/.dotfiles/config/dev/dev-path" # behind `dev` (config/zsh/zshrc)
 # GitHub's host keys, so a new Mac doesn't ask to trust github.com. A block: ssh keeps adding its own lines.
 "~/.ssh/known_hosts/github" = { source = "~/.dotfiles/config/ssh/known_hosts.github", template = "tera", comment = "#" }
 # ~/.claude belongs to Claude Code: link the script and own only the statusLine key of its settings.
@@ -121,5 +122,5 @@ NSGlobalDomain = { "com.apple.swipescrolldirection" = false } # natural scrollin
 
 # ── What mise can't declare (runs on every bootstrap, idempotent) ───────────
 [tasks.bootstrap]
-description = "Secrets, druk's themes, App Store apps on a new Mac and other steps mise cannot declare"
+description = "Secrets, ~/Developer's folders, Finder's favorites, druk's themes, App Store apps on a new Mac and other steps mise cannot declare"
 run = "~/.dotfiles/scripts/post-bootstrap.sh"

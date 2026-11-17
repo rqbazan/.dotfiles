@@ -11,8 +11,12 @@ export PATH="$HOME/.local/bin:$PATH"
 failed=()
 warn() { failed+=("$1"); echo "! $1"; }
 
-# Every project lives here; mise trusts configs under it (trusted_config_paths).
-mkdir -p "$HOME/Developer" || warn "could not create ~/Developer"
+# Every project lives here; mise trusts configs under it (trusted_config_paths). A folder per GitHub owner of
+# this profile (DEVELOPER_OWNERS, in config.<profile>.toml); `dev` clones into them when a repo is first needed.
+read -r -a owners <<<"${DEVELOPER_OWNERS:-}"
+for dir in "$HOME/Developer" ${owners[@]+"${owners[@]/#/$HOME/Developer/}"}; do
+  mkdir -p "$dir" || warn "could not create $dir"
+done
 
 # 1Password: install.sh keeps this Mac's read-only service account token in the Keychain. It stays in
 # a plain variable, never exported, so no other step or installer sees it. Every name can be overridden:
@@ -78,6 +82,17 @@ fi
 
 # Screenshots folder declared in [bootstrap.macos.defaults].
 mkdir -p "$HOME/Pictures/Screenshots" || warn "could not create ~/Pictures/Screenshots"
+
+# Finder's sidebar Favorites: exactly these, in this order. One added by hand goes away on the next bootstrap:
+# add it here. The script is Swift, which comes with the Command Line Tools (Homebrew installs them).
+favorites=("$HOME/Developer" "$HOME/Pictures/Screenshots" "$HOME/Pictures" "$HOME/Downloads" "$HOME/Documents"
+  /Applications "$HOME/Desktop")
+if xcode-select -p >/dev/null 2>&1; then
+  "$DOTFILES_DIR/scripts/finder-favorites.swift" "${favorites[@]}" >/dev/null && echo "✓ Finder favorites" ||
+    warn "Finder's favorites were not set (scripts/finder-favorites.swift)"
+else
+  warn "no Command Line Tools (swift): Finder's favorites were not set"
+fi
 
 # Default apps for code files (config/duti/defaults.duti).
 if command -v duti >/dev/null 2>&1; then
