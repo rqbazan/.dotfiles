@@ -19,8 +19,15 @@ idiomatic_version_file_enable_tools = ["node", "terraform"]
 [env]
 DOTFILES_PROFILE = "personal" # post-bootstrap.sh picks config/secrets/personal with it
 DOTFILES_OP_PROFILE_VAULT = { default = "rcrd-dotfiles" } # 1Password vault for this profile's secrets
+# ~/Developer: a folder per GitHub owner (post-bootstrap.sh creates them), where `dev` (config/dev/dev-path)
+# clones a repo the first time it's asked for, and the home repos at the top: ~/Developer/<repo>.
+DEVELOPER_OWNERS = "rqbazan variableland withvariablelab"
+# vland: home to variableland and withvariablelab. A home's name can't be an owner's: rqbazan's would be e.g.
+# rqbazan/rcrd → ~/Developer/rcrd.
+DEVELOPER_HOMES = "rqbazan/vland"
+# where the vland root looks for its repos' checkouts: the owners' folders above
 VLAND_CHECKOUTS = "{{env.HOME}}/Developer/variableland"
-VLAND_LAB_CHECKOUTS = "{{env.HOME}}/Developer/variablelab"
+VLAND_LAB_CHECKOUTS = "{{env.HOME}}/Developer/withvariablelab"
 
 [dotfiles]
 # pnpm's tokenHelper for the private @variableland registry (wired by scripts/post-bootstrap.sh)

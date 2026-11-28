@@ -7,6 +7,13 @@ load ../helpers
   [ ! -e ~/.zshrc.local ]
   [ ! -e ~/.npmrc ]
   [ ! -e ~/.local/bin/vland-registry-token ]
+  for owner in rqbazan variableland withvariablelab; do [ ! -e ~/Developer/$owner ]; done
+}
+
+@test "work: ~/Developer has example-org's folder, and dev knows the home repos" {
+  [ -d ~/Developer/example-org ]
+  # shellcheck disable=SC2016 # expands in that zsh
+  [ "$(terminal 'echo $DEVELOPER_HOMES')" = rqbazan/work ]
 }
 
 @test "work: projects pick their node, go, terraform and opentofu versions" {

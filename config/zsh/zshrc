@@ -44,6 +44,13 @@ eval "$(mise activate zsh)"
 # completions
 command -v opencode >/dev/null 2>&1 && eval "$(opencode --completions zsh 2>/dev/null)"
 
+# dev [<home> | <repo> | <owner>/<repo>]: go to a repo under ~/Developer, cloning it the first time; alone,
+# ~/Developer. The work is in dev-path (config/dev/dev-path); TAB completes the homes, the checkouts and, with gh
+# signed in, the owners' repos on GitHub.
+dev() { local dir; dir="$(dev-path "$@")" && cd "$dir"; }
+_dev() { compadd -M 'l:|=* r:|=*' -- ${(f)"$(dev-path --list 2>/dev/null)"}; }
+compdef _dev dev
+
 # per-profile additions (config/zsh/zshrc.<profile>, linked by that profile)
 [[ -s "$HOME/.zshrc.local" ]] && source "$HOME/.zshrc.local"
 

@@ -16,7 +16,7 @@ lefthook = "2.2.2" # installs the git hooks (.lefthook.yml)
 description = "Static checks, no VM: config/mise parses as each Mac, shellcheck, gitleaks, the fake 1Password's checks"
 run = [
   'for p in personal work; do MISE_CONFIG_DIR="$PWD/config/mise" mise -E "$p" config ls >/dev/null || exit 1; echo "✓ config/mise ($p)"; done',
-  "shellcheck install.sh scripts/post-bootstrap.sh config/claude/statusline.sh config/pnpm/vland-registry-token tests/run.sh tests/helpers.bash tests/*.bats tests/func/*.bats tests/e2e/*.bats && echo '✓ shellcheck'",
+  "shellcheck install.sh scripts/post-bootstrap.sh config/claude/statusline.sh config/pnpm/vland-registry-token config/dev/dev-path tests/run.sh tests/helpers.bash tests/*.bats tests/func/*.bats tests/e2e/*.bats && echo '✓ shellcheck'",
   "gitleaks dir . --redact --no-banner",
   "mise -C tests //mocks/1password:check",
   "mise -C tests //mocks/1password:test",
