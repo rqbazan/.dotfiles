@@ -8,6 +8,11 @@ idiomatic_version_file_enable_tools = ["node", "go", "terraform", "opentofu"]
 [env]
 DOTFILES_PROFILE = "work" # post-bootstrap.sh picks config/secrets/work with it
 DOTFILES_OP_PROFILE_VAULT = { default = "np-dotfiles" } # 1Password vault for this profile's secrets
+# ~/Developer: a folder per GitHub owner (post-bootstrap.sh creates them), where `dev` (config/dev/dev-path)
+# clones a repo the first time it's asked for, and the home repos at the top: ~/Developer/<repo>.
+# No list of repos here: GitHub has it, and `dev`'s completion asks it (gh) on this Mac.
+DEVELOPER_OWNERS = "nullplatform"
+DEVELOPER_HOMES = "rqbazan/np" # np: home to nullplatform
 
 [bootstrap.packages]
 "brew-cask:microsoft-teams" = "latest"

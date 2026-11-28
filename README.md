@@ -38,4 +38,6 @@ Running the same command again is how a Mac stays up to date. Its options and va
 ## Docs
 
 - [Runbook](docs/runbook.md): what you do by hand, before and after the command.
-- [Development](docs/development.md): how the repo works, how to change it, how to test it.
+- [Usage](docs/usage.md): what a Mac gets and how to use it day to day: `~/Developer` and `dev`, Finder, the look.
+- [Development](docs/development.md): how the repo works and how to change it.
+- [Testing](docs/testing.md): checking a change, on a throwaway macOS VM.

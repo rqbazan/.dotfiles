@@ -1,6 +1,7 @@
 # AGENTS.md
 
-How the repo works, its layout and conventions: [docs/development.md](docs/development.md). On top of that:
+How the repo works, its layout and conventions: [docs/development.md](docs/development.md); testing a change:
+[docs/testing.md](docs/testing.md). On top of that:
 
 - This repo configures the Mac it runs on. Never run `install.sh`, `mise bootstrap`, `mise run bootstrap` or
   `mise dot apply` here: test on a VM (`mise run test:func personal`).
