@@ -1,0 +1,7 @@
+{
+  "extends": "@rrlab/ts-config/no-dom/app",
+  "compilerOptions": {
+    // AsyncDisposableStack and `await using`, which Node 24 has, for a run's cleanup
+    "lib": ["es2022", "esnext.disposable"]
+  }
+}

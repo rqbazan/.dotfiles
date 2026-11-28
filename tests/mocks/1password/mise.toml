@@ -9,12 +9,15 @@ run = "pnpm install --frozen-lockfile"
 
 [tasks.check]
 description = "Format, lint and types"
+depends = [":install"]
 run = "rr check"
 
 [tasks.test]
 description = "The mock's own tests"
+depends = [":install"]
 run = "rr test run"
 
 [tasks.start]
+depends = [":install"]
 description = "Serve the fake 1Password on 127.0.0.1:4100"
 run = "emulate start --config emulate.config.ts --port 4100"

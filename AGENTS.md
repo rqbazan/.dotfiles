@@ -11,6 +11,8 @@ How the repo works, its layout and conventions: [docs/development.md](docs/devel
 - `~/.claude` belongs to Claude Code: only the status line script and the `statusLine` key come from here.
 - Verify every change with `mise run check`; one to `install.sh`, `scripts/` or `config/mise` also with
   `mise run test:func personal`. Delete the VMs that `--keep` leaves.
+- On a metered network (a phone's hotspot, Low Data Mode), `test:func`, `test:e2e` and pulling the base image
+  stop before they download. `TEST_ALLOW_METERED=1` runs them anyway: only rcrd sets it, never a session.
 - Commit and push only when asked.
 
 Other sessions may be working on this repo, and testing on this Mac, at the same time:
