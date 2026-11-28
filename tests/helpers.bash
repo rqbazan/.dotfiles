@@ -1,4 +1,4 @@
-# Shared by the suites in func/ and e2e/ (`load ../helpers`). run.sh sets TEST_MODE (func or e2e),
+# Shared by the suites in func/ and e2e/ (`load ../helpers`). The runner sets TEST_MODE (func or e2e),
 # DOTFILES_PROFILE, TEST_OP_TOKEN (the made-up token it gave install.sh), and OP_CONNECT_HOST and
 # OP_CONNECT_TOKEN, which point op at the fake 1Password.
 MOUNTS="/Volumes/My Shared Files"
