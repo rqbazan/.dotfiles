@@ -9,13 +9,15 @@ From the repo root (its `mise.toml` is the project's own: tasks and the tools th
 Silicon Mac and about 30 GB free for the base image.
 
 ```bash
-mise run check       # static, no VM, seconds: config/mise parses as each Mac, shellcheck, gitleaks, the mock's checks
-mise run test:setup  # once: the test tools, the base macOS VM, the fake 1Password's packages
+mise run check       # static, no VM, seconds: config/mise parses as each Mac, shellcheck, gitleaks, the runner's
+                     # and the mock's checks and tests
+mise run test:setup  # once: the test tools, the base macOS VM, the runner's and the fake 1Password's packages
 mise run test:func   # install.sh twice on a throwaway VM without the apps (--skip packages), then func/: minutes
 mise run test:e2e    # the same with everything, then func/ and e2e/: the test to pass before publishing
 ```
 
 - `test:func` and `test:e2e` test both Macs, one after the other. `mise run test:func personal` tests one.
+  `mise -C tests run smoke` only boots a VM and checks it's clean, without `install.sh`: a minute, no downloads.
 - `--published` tests what a new Mac gets: the VM runs `curl -fsSL https://rcrd.space/mac/install.sh | bash`,
   which clones GitHub's `main`, instead of your working tree (the suites still come from it). Run it after
   pushing a change to `install.sh`, `post-bootstrap.sh` or `config/mise`, and before formatting a Mac.
@@ -25,13 +27,17 @@ mise run test:e2e    # the same with everything, then func/ and e2e/: the test t
   `tart ip <vm>` gives the address).
 - Each run leaves `tests/results/<date>-<mode>-<profile>/`: `report.html` to open, `report.xml`, and the
   logs.
+- On a metered network, as macOS sees it (a phone's hotspot, or a network with Low Data Mode on), `test:func`,
+  `test:e2e` and `test:setup`'s image pull stop before they download: the VM's `install.sh` downloads its tools,
+  and on e2e the apps, through this Mac. `TEST_ALLOW_METERED=1` runs them anyway. It's checked once, when a run
+  starts: a Mac that falls back to the hotspot during a run isn't caught.
 
 ## Files
 
 | Path | What |
 | --- | --- |
 | `tests/mise.toml` | the tools (Tart, bats, junit2html, node, pnpm) and the tasks the root's `test:*` run |
-| `tests/run.sh` | the runner: VM, fake 1Password, `install.sh` twice, suites, report |
+| `tests/runner/` | the runner, a Node CLI (`src/cli.ts`): VM, fake 1Password, `install.sh` twice, suites, report. Its own tests (`test/`) need no VM |
 | `tests/smoke.bats` | the runner's own check: the VM starts clean |
 | `tests/func/` | suites for every run: what a Mac gets without the apps |
 | `tests/e2e/` | suites only for e2e runs: what needs the apps |
@@ -44,7 +50,8 @@ mise run test:e2e    # the same with everything, then func/ and e2e/: the test t
 2. Clones the base VM, boots it without a window, and mounts the copy and bats read-only and the results
    folder writable.
 3. Reaches it over SSH with the image's default password (`SSH_ASKPASS`), without touching `~/.ssh`.
-4. Starts the fake 1Password on this Mac, on the address the VM sees it at and the first free port from 4100.
+4. Starts the fake 1Password in the runner's own process, on the address the VM sees it at and a port the
+   system picks.
 5. Checks the VM is clean (`smoke.bats`), then runs `install.sh` twice, piped into bash as `curl | bash`
    does, under time limits (100 and 40 minutes). `func` passes it `--skip packages`.
 6. Runs the suites inside the VM in one go (`func/`, plus `e2e/` on e2e runs), then deletes the VM.
@@ -78,6 +85,12 @@ mise -C tests //mocks/1password:start   # serve it on 127.0.0.1:4100, then:
 OP_CONNECT_HOST=http://127.0.0.1:4100 OP_CONNECT_TOKEN=x op read op://rcrd-dotfiles/vland-registry/url
 ```
 
+A run doesn't use that task: the runner serves the mock in its own process (`serve()`, in `src/serve.ts`), and
+closes it when the run ends.
+
+The runner is a Node project set up the same way. Its tests cover what needs no VM, such as the VM count, the
+commands sent to the guest, and two fake 1Passwords serving at once: `mise -C tests //runner:test`.
+
 ## Writing tests
 
 - Put a check in `tests/func/` if it holds without the apps, in `tests/e2e/` if it needs them. A file named
@@ -100,14 +113,14 @@ OP_CONNECT_HOST=http://127.0.0.1:4100 OP_CONNECT_TOKEN=x op read op://rcrd-dotfi
 
 Two runs, from two worktrees or two sessions, can share this Mac, within these limits:
 
-- macOS runs at most two macOS VMs at once. `run.sh` counts the running ones before it clones, and stops while
+- macOS runs at most two macOS VMs at once. The runner counts the running ones before it clones, and stops while
   two run; a third that starts anyway (two runs started together) gets no IP.
-- Each run serves its own fake 1Password, with its own worktree's fixtures and SSH key, on the first free port
-  from 4100. Its `emulate.log` shows the ports it found taken and the one it got.
+- Each run serves its own fake 1Password, with its own worktree's fixtures and SSH key, in its own process and on
+  a port the system picks, so two runs never share one. Its `emulate.log` says where it is.
 - The two VMs share the CPU and disk: the second install's time limit (`idempotency.bats`) can fail from that
   alone. Rerun it alone before reading it as a regression.
-- A run copies the working tree when it starts: later edits aren't in it. Don't edit `tests/run.sh` while a run
-  from the same checkout is going: bash reads a script as it runs it.
-- A new worktree needs the mock's packages once, or `mise run check` and `run.sh` stop at the mock:
-  `mise -C tests //mocks/1password:install`.
+- A run copies the working tree when it starts, and the runner loads its code then too: later edits, the
+  runner's included, aren't in it.
+- A new worktree needs no step of its own: `mise run check` and every run first install the runner's and the
+  mock's packages from their lockfiles.
 - Delete a VM only if it's yours (its name ends with your run's stamp).

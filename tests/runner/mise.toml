@@ -1,0 +1,18 @@
+# The VM test's runner: a Node CLI (src/cli.ts), run as `node runner/src/cli.ts` by tests/mise.toml's
+# smoke, func and e2e tasks. node and pnpm come from tests/mise.toml.
+[env]
+_.path = ["{{config_root}}/node_modules/.bin"]
+
+[tasks.install]
+description = "Install the runner's packages from the lockfile"
+run = "pnpm install --frozen-lockfile"
+
+[tasks.check]
+description = "Format, lint and types"
+depends = [":install"]
+run = "rr check"
+
+[tasks.test]
+description = "The runner's own tests, without a VM"
+depends = [":install"]
+run = "rr test run"
