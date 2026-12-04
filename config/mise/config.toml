@@ -5,8 +5,9 @@
 # This file is the shared profile. config.work.toml and config.personal.toml add to it;
 # miserc.local.toml (per machine, not committed) says which one this Mac loads.
 
-# This folder's lockfiles and `mise lock` with [tool_config] locked need it; install.sh updates mise to it.
-min_version = "2026.11.8"
+# This folder's lockfiles, `mise lock` with [tool_config] locked and a tap's cask (mise brings Ruby 3 for it) need
+# it; install.sh updates mise to it.
+min_version = "2026.12.1"
 
 [tools]
 bun = "1.4.4"
@@ -56,6 +57,9 @@ trusted_config_paths = ["~/Developer", "~/.herdr/worktrees", "~/.dotfiles"]
 [bootstrap.brew]
 adopt = true # take over apps that were installed by hand, when identical
 
+[bootstrap.brew.taps]
+"boringbar/chest" = "https://github.com/boringbar/chest"
+
 [bootstrap.packages]
 # cli
 "brew:duti" = "latest"
@@ -72,7 +76,7 @@ adopt = true # take over apps that were installed by hand, when identical
 "brew-cask:1password" = "latest"
 "brew-cask:magpie" = "latest"
 "brew-cask:tailscale-app" = "latest"
-"brew-cask:hiddenbar" = "latest"
+"brew-cask:boringbar/chest/chest" = "latest"
 "brew-cask:logi-options+" = "latest"
 "brew-cask:ardia" = "latest"
 # Mac App Store (needs the Apple Account signed in and the app already claimed)

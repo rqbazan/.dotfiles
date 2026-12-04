@@ -5,7 +5,7 @@
 #   runner/  the runner, a Node CLI: VM, fake 1Password, install.sh twice, suites, report
 # Also a mise monorepo of the Node projects: the runner and the fake services the VM talks to
 # (mise //runner:test, mise //mocks/1password:start, …).
-min_version = "2026.11.8"
+min_version = "2026.12.1"
 monorepo_root = true
 
 [monorepo]
