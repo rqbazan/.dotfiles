@@ -59,6 +59,7 @@ adopt = true # take over apps that were installed by hand, when identical
 
 [bootstrap.brew.taps]
 "boringbar/chest" = "https://github.com/boringbar/chest"
+"libracoder/kiri" = "https://github.com/libracoder/homebrew-kiri"
 
 [bootstrap.packages]
 # cli
@@ -72,7 +73,7 @@ adopt = true # take over apps that were installed by hand, when identical
 "brew-cask:proxyman" = "latest"
 "brew-cask:slack" = "latest"
 "brew-cask:datagrip" = "latest"
-"brew-cask:docker-desktop" = "latest"
+"brew-cask:libracoder/kiri/kiri" = "latest" # Docker's engine, CLI and Compose; ~/.kiri/no-profiles below
 "brew-cask:1password" = "latest"
 "brew-cask:magpie" = "latest"
 "brew-cask:tailscale-app" = "latest"
@@ -117,6 +118,8 @@ NSGlobalDomain = { "com.apple.swipescrolldirection" = false } # natural scrollin
 "~/.config/druk/config.json" = "~/.dotfiles/config/druk/config.json"
 "~/.config/ardia/config.json" = "~/.dotfiles/config/ardia/config.json" # Ardia reads it, never writes it
 "~/.local/bin/dev-path" = "~/.dotfiles/config/dev/dev-path" # behind `dev` (config/zsh/zshrc)
+# Kiri's setup would append its PATH line to these linked profiles, so into the repo: zshrc has it instead.
+"~/.kiri/no-profiles" = "~/.dotfiles/config/kiri/no-profiles"
 # GitHub's host keys, so a new Mac doesn't ask to trust github.com. A block: ssh keeps adding its own lines.
 "~/.ssh/known_hosts/github" = { source = "~/.dotfiles/config/ssh/known_hosts.github", template = "tera", comment = "#" }
 # ~/.claude belongs to Claude Code: link the script and own only the statusLine key of its settings.
