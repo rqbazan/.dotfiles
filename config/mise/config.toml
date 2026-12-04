@@ -77,7 +77,6 @@ adopt = true # take over apps that were installed by hand, when identical
 "brew-cask:magpie" = "latest"
 "brew-cask:tailscale-app" = "latest"
 "brew-cask:boringbar/chest/chest" = "latest"
-"brew-cask:logi-options+" = "latest"
 "brew-cask:ardia" = "latest"
 # Mac App Store (needs the Apple Account signed in and the app already claimed)
 "mas:937984704" = "latest"  # Amphetamine
