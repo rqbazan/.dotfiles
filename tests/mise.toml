@@ -5,7 +5,7 @@
 #   runner/  the runner, a Node CLI: VM, fake 1Password, install.sh twice, suites, report
 # Also a mise monorepo of the Node projects: the runner and the fake services the VM talks to
 # (mise //runner:test, mise //mocks/1password:start, …).
-min_version = "2026.11.8"
+min_version = "2026.12.1"
 monorepo_root = true
 
 [monorepo]
@@ -19,8 +19,8 @@ node = "24.22.2"
 pnpm = "12.16.1"
 
 [env]
-TEST_BASE_IMAGE = "ghcr.io/cirruslabs/macos-tahoe-vanilla:26.6.2" # a clean macOS, the same version as the Macs
-TEST_BASE_VM = "neo-base"                                         # the local VM every run clones
+TEST_BASE_IMAGE = "ghcr.io/cirruslabs/macos-golden-gate-vanilla:27.2" # a clean macOS, the same version as the Macs
+TEST_BASE_VM = "neo-base"                                            # the local VM every run clones
 
 [tasks.setup]
 description = "Install the tools, pull the base VM image and install the runner's and the 1Password mock's packages"
