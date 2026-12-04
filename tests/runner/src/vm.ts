@@ -39,9 +39,13 @@ export async function checkRoomForAVm(run: Tart = tart): Promise<void> {
   }
 }
 
-// A disk of its own for mise's cache: the app installers it keeps (about 6 GB) would fill the base image's 18 GB
-// free. A sparse image takes only what's written, and goes away with the VM. It's formatted here, so the guest
-// mounts it at boot: a blank disk makes macOS ask what to do with it.
+// The size of each VM's disk. The base image's 50 GB leave macOS 27 about 11 GB free, less than the apps take; macOS
+// grows into a bigger disk at boot. Tart's disks are sparse: this Mac gives only what the VM writes.
+export const VM_DISK_GB = 80;
+
+// A disk of its own for mise's cache, so the app installers it keeps (about 6 GB) stay off the VM's disk. A sparse
+// image takes only what's written, and goes away with the VM. It's formatted here, so the guest mounts it at boot:
+// a blank disk makes macOS ask what to do with it.
 export async function makeCacheDisk(path: string): Promise<void> {
   await execa("mkfile", ["-n", "40g", path]);
   const attached = await execa("hdiutil", ["attach", "-imagekey", "diskimage-class=CRawDiskImage", "-nomount", path]);

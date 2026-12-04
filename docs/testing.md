@@ -47,8 +47,8 @@ mise run test:e2e    # the same with everything, then func/ and e2e/: the test t
 
 1. Copies the working tree (what `.gitignore` lets through, uncommitted changes included) into a
    one-commit repo outside the project, which the VM clones.
-2. Clones the base VM, boots it without a window, and mounts the copy and bats read-only and the results
-   folder writable.
+2. Clones the base VM, grows its disk to 80 GB (the image's 50 leave too little free for the apps), boots it
+   without a window, and mounts the copy and bats read-only and the results folder writable.
 3. Reaches it over SSH with the image's default password (`SSH_ASKPASS`), without touching `~/.ssh`.
 4. Starts the fake 1Password in the runner's own process, on the address the VM sees it at and a port the
    system picks.
@@ -64,8 +64,8 @@ What the test does that a person at a new Mac doesn't:
 - `DOTFILES_PROFILE` and a made-up `DOTFILES_OP_TOKEN` answer `install.sh`'s questions.
 - Unlocks the login Keychain before `install.sh`: over SSH it's locked, in a person's session it isn't.
 - Writes a `~/.claude/settings.json` with one key first, to check the `statusLine` merge keeps it.
-- Gives mise's cache a disk of its own (a 40 GB sparse image, deleted with the VM): the app installers it keeps
-  (about 6 GB) would fill the base image's 18 GB free. It's formatted on this Mac first, so the VM mounts it at
+- Gives mise's cache a disk of its own (a 40 GB sparse image, deleted with the VM), so the app installers it keeps
+  (about 6 GB) stay off the VM's disk. It's formatted on this Mac first, so the VM mounts it at
   boot without asking. A shared folder doesn't work for it: it doesn't support the file locks mise takes.
 - The VM has no Apple Account, so `MISE_SYSTEM_PACKAGES_MANAGERS=brew,brew-cask` leaves the App Store apps out:
   `mas install` would wait forever at its sign-in window. The warning about them is expected.
@@ -102,7 +102,7 @@ commands sent to the guest, and two fake 1Passwords serving at once: `mise -C te
 
 ## Disk
 
-- The base VM takes about 28 GB; `tart delete neo-base` removes it (`mise run test:setup` pulls it again).
+- The base VM takes about 35 GB; `tart delete neo-base` removes it (`mise run test:setup` pulls it again).
   Only when no run is going: every run clones it.
 - A profile run takes about 20 GB more while it runs (the VM's copy and the cache disk) and frees it at the end.
   With `--keep`, they stay until you delete the VM.
