@@ -80,7 +80,7 @@ usage() {
 }
 
 # The same as min_version in config/mise/config.toml: its lockfiles need it.
-MISE_MIN_VERSION="2026.11.8"
+MISE_MIN_VERSION="2026.12.1"
 mise_is_recent() {
   local version
   version="$(mise --version 2>/dev/null | awk '{print $1}')" && [ -n "$version" ] || return 1

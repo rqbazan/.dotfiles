@@ -24,7 +24,7 @@ source $ZSH/oh-my-zsh.sh
 
 # env
 export EDITOR="druk"
-export PATH="$PATH:$HOME/.local/bin"
+export PATH="$PATH:$HOME/.local/bin:$HOME/.kiri/bin" # Kiri's docker and kiri, once its app has opened
 export XDG_CONFIG_HOME="$HOME/.config"
 # libpq
 export PATH="/opt/homebrew/opt/libpq/bin:$PATH"

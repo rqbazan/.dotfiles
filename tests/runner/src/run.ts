@@ -15,7 +15,7 @@ import { checkNetwork } from "./network.ts";
 import { fail, messageOf, RunError, say } from "./output.ts";
 import { snapshot } from "./snapshot.ts";
 import { findSuites, selectSuites } from "./suites.ts";
-import { checkRoomForAVm, makeCacheDisk, tart } from "./vm.ts";
+import { checkRoomForAVm, makeCacheDisk, tart, VM_DISK_GB } from "./vm.ts";
 
 const TESTS = resolve(import.meta.dirname, "../..");
 const REPO = dirname(TESTS);
@@ -90,6 +90,7 @@ export async function run(
     await checkRoomForAVm();
     await execa("tart", ["clone", BASE_VM, vm.name], { cancelSignal: signal });
     cleanup.defer(() => removeVm(vm, work, flags.keep));
+    await execa("tart", ["set", vm.name, "--disk-size", String(VM_DISK_GB)], { cancelSignal: signal });
     // Profile runs give mise's cache a disk of its own.
     const disk: string[] = [];
     if (profile) {
