@@ -4,8 +4,8 @@
 
 MOUNTS="/Volumes/My Shared Files"
 
-@test "the guest is macOS 26.6.2" {
-  [ "$(sw_vers -productVersion)" = "26.6.2" ]
+@test "the guest is macOS 27.2" {
+  [ "$(sw_vers -productVersion)" = "27.2" ]
 }
 
 @test "the repo snapshot is mounted, with install.sh" {
