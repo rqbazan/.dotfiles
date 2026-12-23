@@ -45,7 +45,6 @@ When it ends, read the list under "step(s) need attention" (see [Warnings](#warn
 - [ ] **Ardia:** wait until `Ardia Sync` shows up in iCloud Drive. Then, in each profile, turn sync on, pick
       that folder and enter the recovery phrase. Sign in again to sites and connected accounts.
 - [ ] **Personal Mac:** `gcloud auth login`, so pnpm can reach the `@variableland` registry.
-- [ ] **Rex:** install it by hand (beta invite, no cask).
 
 ## Warnings
 
