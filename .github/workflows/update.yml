@@ -1,0 +1,47 @@
+# mise run update every Monday, as a pull request from the chore/update-tools branch. A pull request opened with
+# GITHUB_TOKEN doesn't start the check workflow: this job has already run `mise run check`.
+# Needs Settings → Actions → General → "Allow GitHub Actions to create and approve pull requests".
+name: update
+
+on:
+  schedule:
+    - cron: "0 13 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency: update
+
+jobs:
+  update:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: jdx/mise-action@d5574b52816a478f9d4e6529a3f6ff17a8a36785 # v5.2.8
+      - run: mise -C tests //mocks/1password:install
+      # mise run lock resolves the pipx tools' dependencies with config/mise's python
+      - run: MISE_CONFIG_DIR="$PWD/config/mise" mise install python uv
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - run: mise run update
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          UPDATE_SUMMARY: ${{ runner.temp }}/update.md
+      - name: Open or refresh the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: chore/update-tools
+          TITLE: "chore(deps): bump config/mise's tools"
+          BODY: ${{ runner.temp }}/update.md
+        run: |
+          git add config/mise
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$BRANCH"
+          git commit -m "$TITLE"
+          git push --force origin "$BRANCH"
+          gh pr create --head "$BRANCH" --base main --title "$TITLE" --body-file "$BODY" ||
+            gh pr edit "$BRANCH" --body-file "$BODY"

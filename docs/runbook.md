@@ -69,7 +69,8 @@ and run the command again. Meanwhile, `mise bootstrap --skip packages` applies e
 
 ### Keep a Mac up to date
 
-Run the install command again, or `mise bootstrap --update`. Config files are symlinks into the repo:
+Run the install command again, or `mise bootstrap --update`: it brings what's on `main`, new tool versions
+included ([development](development.md#updates)). Config files are symlinks into the repo:
 editing `~/.zshrc` edits `config/zsh/zshrc`. Commit and push on one Mac, then update the other.
 
 ```bash

@@ -1,6 +1,7 @@
 # This project's own mise file: its tasks and the tools they use. A Mac's config is config/mise, not this.
 #   mise run check       static checks, no VM: seconds
 #   mise run lock        after adding or bumping a tool in config/mise: its lockfiles, for both Macs
+#   mise run update      bump config/mise's tools to their newest release, then lock and check (--dry-run to look)
 #   mise run test:setup  once: the test tools, the base macOS VM (tens of GB), the runner's and the mock's packages
 #   mise run test:func   install.sh on a throwaway VM without the apps, as each Mac: minutes
 #   mise run test:e2e    the same with everything: the test to pass before publishing
@@ -16,7 +17,7 @@ lefthook = "2.2.2" # installs the git hooks (.lefthook.yml)
 description = "Static checks, no VM: config/mise parses as each Mac, shellcheck, gitleaks, the runner's and the fake 1Password's checks"
 run = [
   'for p in personal work; do MISE_CONFIG_DIR="$PWD/config/mise" mise -E "$p" config ls >/dev/null || exit 1; echo "✓ config/mise ($p)"; done',
-  "shellcheck install.sh scripts/post-bootstrap.sh config/claude/statusline.sh config/pnpm/vland-registry-token config/dev/dev-path tests/helpers.bash tests/*.bats tests/func/*.bats tests/e2e/*.bats && echo '✓ shellcheck'",
+  "shellcheck install.sh scripts/post-bootstrap.sh scripts/update.sh config/claude/statusline.sh config/pnpm/vland-registry-token config/dev/dev-path tests/helpers.bash tests/*.bats tests/func/*.bats tests/e2e/*.bats && echo '✓ shellcheck'",
   "gitleaks dir . --redact --no-banner",
   "mise -C tests //runner:check",
   "mise -C tests //runner:test",
@@ -29,6 +30,10 @@ description = "Lock config/mise's tools (URL and checksum) for both Macs; commit
 # On a Mac set up from this repo: the pipx tools' dependencies are resolved with config/mise's python. No
 # auto-install, or a shim of a tool this Mac lacks installs it, or waits for an answer, in the middle of the run.
 run = 'for p in personal work; do MISE_CONFIG_DIR="$PWD/config/mise" MISE_AUTO_INSTALL=false MISE_EXEC_AUTO_INSTALL=false mise -E "$p" lock --global --platform macos-arm64 || exit 1; done'
+
+[tasks.update]
+description = "Bump config/mise's tools within their major version, then lock and check (--dry-run to look); no install, no commit"
+run = "scripts/update.sh"
 
 [tasks."test:setup"]
 description = "Once: the test tools, the base macOS VM (tens of GB), and the runner's and the fake 1Password's packages"

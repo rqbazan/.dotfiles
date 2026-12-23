@@ -31,9 +31,10 @@ How the repo works and how to change it. Testing a change: [testing](testing.md)
 | `config/<tool>/` | config files, symlinked into `~` |
 | `config/secrets/{shared,<profile>}/<name>.tpl` | templates of secret files: `op://` references, never values |
 | `scripts/post-bootstrap.sh` | what mise can't declare |
+| `scripts/update.sh` | behind `mise run update`: bumps the tools of `config/mise`; never runs on a Mac's bootstrap |
 | `scripts/finder-favorites.swift` | sets Finder's sidebar Favorites; `post-bootstrap.sh` names them |
 | `config/dev/dev-path` | behind `dev`: where a repo lives under `~/Developer`, cloned the first time |
-| `mise.toml` | the project's tasks (`check`, `lock`, `test:*`) and the tools they use |
+| `mise.toml` | the project's tasks (`check`, `lock`, `update`, `test:*`) and the tools they use |
 | `tests/` | the VM tests and their fake services |
 
 ## Make a change
@@ -42,6 +43,7 @@ How the repo works and how to change it. Testing a change: [testing](testing.md)
 | --- | --- |
 | a Homebrew package or cask | `mise bootstrap packages use brew:<name>` (or `brew-cask:<name>`); stays `latest` |
 | a tool, or a new version | write it in `config.toml`, always exact (a profile-only tool in `config.<profile>.toml`); `mise run lock`; `mise bootstrap`, which also pins an npm package's provenance in the lockfile; commit the lockfiles with it. Before `mise run lock`, mise refuses to install it, `mise use -g` too |
+| every tool's newest version | `mise run update` (`--dry-run` to look first): see [Updates](#updates) |
 | a config file | move it into `config/<tool>/` and add a line under `[dotfiles]` |
 | a secret | see [Secrets](#secrets) |
 | a home repo or a GitHub owner | a word in `DEVELOPER_HOMES` or `DEVELOPER_OWNERS` of `config.<profile>.toml`; a home's name can't be an owner's ([usage](usage.md#projects)) |
@@ -84,6 +86,21 @@ mise -E personal dot status           # only the symlinks
   `tests/mocks/1password/fixtures/vaults.json`, then `mise run bootstrap`.
 - A service account can't change its vaults: for another vault, create a new one
   (`op service-account create <name> --vault <vault>:read_items …`) and replace the token.
+
+## Updates
+
+Homebrew's and the App Store's packages are `latest`: the repo has no version of theirs to keep. Most apps update
+themselves; `mise bootstrap packages upgrade` moves the rest. The tools of `[tools]` only move when their line
+does, Claude Code included (`DISABLE_UPDATES`):
+
+- `mise run update` writes each tool's newest release within its major version in `config/mise`, then runs
+  `mise run lock` and `mise run check`. It installs nothing and commits nothing; `--dry-run` only reports. A new
+  major is reported and left for a bump by hand; `keep` in `scripts/update.sh` names the tools held tighter
+  (pnpm never moves, python and go only within their minor version).
+- `.github/workflows/update.yml` runs it every Monday and opens, or refreshes, the pull request of the
+  `chore/update-tools` branch. GitHub can't run the VM tests: before merging, `mise run test:func` on that
+  branch. Then each Mac takes it with `mise bootstrap --update`.
+- The tools of `mise.toml` and `tests/mise.toml` are not covered: bump them by hand.
 
 ## Maintenance notes
 
