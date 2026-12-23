@@ -15,6 +15,9 @@ bootstrap_status() {
   jq -r "$1" "$file"
 }
 
+# This Mac's vault, as its config.<profile>.toml names it
+vault() { [ "$DOTFILES_PROFILE" = work ] && echo work-dotfiles || echo rcrd-dotfiles; }
+
 # What 1Password holds for an op:// reference, asked the way post-bootstrap.sh asks.
 op_read() { mise exec 1password-cli -- op read "$1"; }
 

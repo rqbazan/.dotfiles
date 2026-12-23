@@ -54,24 +54,24 @@ describe("the fake 1Password Connect server", () => {
 
   it("finds a vault by title, and only that one", async () => {
     const vault = await one<VaultSummary>(`/v1/vaults?${byTitle("rcrd-dotfiles")}`);
-    expect(vault).toMatchObject({ name: "rcrd-dotfiles", items: 2 });
+    expect(vault).toMatchObject({ name: "rcrd-dotfiles", items: 4 });
   });
 
   it("gives IDs of 26 characters of [a-z0-9], or op would take them for titles", async () => {
     const all = await get<VaultSummary[]>("/v1/vaults");
-    expect(all).toHaveLength(3);
+    expect(all).toHaveLength(2);
     for (const vault of all) expect(vault.id).toMatch(/^[a-z0-9]{26}$/);
   });
 
   it("serves the fixtures' fake values the way op reads them", async () => {
-    expect(await read("dotfiles", "context7", "credential")).toBe("fake-context7-api-key");
+    expect(await read("work-dotfiles", "context7", "credential")).toBe("fake-context7-api-key");
     expect(await read("rcrd-dotfiles", "npm", "credential")).toBe("fake-npm-token");
     expect(await read("rcrd-dotfiles", "vland-registry", "url")).toBe("registry.invalid/fake/npm");
   });
 
   it("makes a fresh SSH key pair for an item with sshKey, as 1Password stores one", async () => {
-    expect(await read("dotfiles", "github", "private key")).toMatch(/^-----BEGIN PRIVATE KEY-----\n/);
-    expect(await read("dotfiles", "github", "public key")).toMatch(/^ssh-ed25519 AAAAC3NzaC1lZDI1NTE5[A-Za-z0-9+/=]+$/);
+    expect(await read("rcrd-dotfiles", "github", "private key")).toMatch(/^-----BEGIN PRIVATE KEY-----\n/);
+    expect(await read("rcrd-dotfiles", "github", "public key")).toMatch(/^ssh-ed25519 AAAAC3NzaC1lZDI1NTE5[A-Za-z0-9+/=]+$/);
   });
 
   it("finds no item that the vault doesn't have", async () => {

@@ -20,23 +20,20 @@ done
 
 # 1Password: install.sh keeps this Mac's read-only service account token in the Keychain. It stays in
 # a plain variable, never exported, so no other step or installer sees it. Every name can be overridden:
-#   DOTFILES_OP_VAULT          vault with the shared items (default: dotfiles)
-#   DOTFILES_OP_PROFILE_VAULT  vault with this profile's items (default set in config.<profile>.toml)
+#   DOTFILES_OP_VAULT          this Mac's vault, with every item (default set in config.<profile>.toml)
 #   DOTFILES_OP_KEYCHAIN_ITEM  Keychain item holding the token (default: dotfiles-op)
-op_vault="${DOTFILES_OP_VAULT:-dotfiles}"
-op_profile_vault="${DOTFILES_OP_PROFILE_VAULT:-}"
+op_vault="${DOTFILES_OP_VAULT:-}"
 op_item="${DOTFILES_OP_KEYCHAIN_ITEM:-dotfiles-op}"
 op_token="$(security find-generic-password -s "$op_item" -a "$USER" -w 2>/dev/null || true)"
 op_cli() {
-  DOTFILES_OP_VAULT="$op_vault" DOTFILES_OP_PROFILE_VAULT="$op_profile_vault" OP_SERVICE_ACCOUNT_TOKEN="$op_token" \
-    mise exec 1password-cli -- op "$@"
+  DOTFILES_OP_VAULT="$op_vault" OP_SERVICE_ACCOUNT_TOKEN="$op_token" mise exec 1password-cli -- op "$@"
 }
 [ -n "$op_token" ] ||
   warn "no 1Password token in the Keychain ($op_item): secrets skipped; run install.sh again to add it"
 
 # Secret files, before anything that uses them (the SSH key, for commit signing below).
-# config/secrets/shared/<path>.tpl (items from $DOTFILES_OP_VAULT) and config/secrets/<profile>/<path>.tpl
-# (items from $DOTFILES_OP_PROFILE_VAULT) hold only op:// references. Together they become ~/.<path> (mode 600),
+# config/secrets/shared/<path>.tpl (for both Macs) and config/secrets/<profile>/<path>.tpl hold only op://
+# references to items of $DOTFILES_OP_VAULT, this Mac's vault. Together they become ~/.<path> (mode 600),
 # filled in by 1Password: env.tpl → ~/.env, ssh/id_ed25519.tpl → ~/.ssh/id_ed25519. They are the source of
 # truth. A file this script hasn't written before (it keeps a list) is hand-made, and is kept once as
 # ~/.<path>.before-dotfiles before it is replaced.
@@ -60,7 +57,7 @@ if [ -n "$op_token" ]; then
       grep -qxF "$dest" "$written" || echo "$dest" >>"$written"
       echo "✓ ~/.$rel (1Password)"
     else
-      warn "$dest was not written: check that vaults $op_vault and ${op_profile_vault:-?} have the items its templates name"
+      warn "$dest was not written: check that vault ${op_vault:-?} has the items its templates name"
     fi
   done < <(cd "$secrets" && find shared ${profile:+"$profile"} -name '*.tpl' 2>/dev/null |
     sed -E 's#^[^/]+/##; s#\.tpl$##' | sort -u)
@@ -131,13 +128,13 @@ done
 # The registry's address stays out of this public repo: it is the item vland-registry (field url,
 # host/path without https://) in the profile's vault.
 if [ -x "$HOME/.local/bin/vland-registry-token" ] && [ -n "$op_token" ]; then
-  if [ -n "$op_profile_vault" ] &&
-    registry="$(op_cli read "op://$op_profile_vault/vland-registry/url" 2>/dev/null)" && [ -n "$registry" ]; then
+  if [ -n "$op_vault" ] &&
+    registry="$(op_cli read "op://$op_vault/vland-registry/url" 2>/dev/null)" && [ -n "$registry" ]; then
     mise exec pnpm -- pnpm config set "//$registry/:tokenHelper" \
       "$HOME/.local/bin/vland-registry-token" >/dev/null && echo "✓ pnpm tokenHelper (@variableland)" ||
       warn "pnpm tokenHelper for @variableland was not set"
   else
-    warn "could not read op://${op_profile_vault:-?}/vland-registry/url from 1Password: pnpm tokenHelper for @variableland not set"
+    warn "could not read op://${op_vault:-?}/vland-registry/url from 1Password: pnpm tokenHelper for @variableland not set"
   fi
 fi
 

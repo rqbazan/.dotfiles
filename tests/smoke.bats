@@ -33,5 +33,5 @@ MOUNTS="/Volumes/My Shared Files"
     --data-urlencode 'filter=title eq "rcrd-dotfiles"' "$OP_CONNECT_HOST/v1/vaults"
   [ "$status" -eq 0 ]
   [[ "$output" == *'"name":"rcrd-dotfiles"'* ]]
-  [[ "$output" != *'"name":"dotfiles"'* ]] # the filter applies
+  [[ "$output" != *'"name":"work-dotfiles"'* ]] # the filter applies
 }

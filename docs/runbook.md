@@ -80,8 +80,8 @@ mise dot status         # only the symlinks
 
 ### Change or add a secret
 
-Secrets live in 1Password: the shared ones in the `dotfiles` vault, each Mac's in `rcrd-dotfiles` (personal)
-or `work-dotfiles` (work). Change a value there and run `mise run bootstrap`. Never edit a secret file by hand
+Secrets live in 1Password, each Mac's in its own vault: `rcrd-dotfiles` (personal) or `work-dotfiles` (work).
+What both Macs use is in both: change it in each. Change a value there and run `mise run bootstrap`. Never edit a secret file by hand
 (its first line says it was written by `post-bootstrap.sh`): every bootstrap rewrites it. To add a new one, see
 [Development: secrets](development.md#secrets).
 

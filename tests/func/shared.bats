@@ -63,7 +63,7 @@ bats_require_minimum_version 1.5.0 # run --separate-stderr
 
 @test "secret files come from 1Password, private" {
   private ~/.env
-  grep -qxF "export CONTEXT7_API_KEY=\"$(op_read op://dotfiles/context7/credential)\"" ~/.env
+  grep -qxF "export CONTEXT7_API_KEY=\"$(op_read "op://$(vault)/context7/credential")\"" ~/.env
   if grep -q 'op://' ~/.env; then false; fi
 }
 

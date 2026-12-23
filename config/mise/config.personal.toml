@@ -18,7 +18,7 @@ idiomatic_version_file_enable_tools = ["node", "terraform"]
 
 [env]
 DOTFILES_PROFILE = "personal" # post-bootstrap.sh picks config/secrets/personal with it
-DOTFILES_OP_PROFILE_VAULT = { default = "rcrd-dotfiles" } # 1Password vault for this profile's secrets
+DOTFILES_OP_VAULT = { default = "rcrd-dotfiles" } # this Mac's 1Password vault
 # ~/Developer: a folder per GitHub owner (post-bootstrap.sh creates them), where `dev` (config/dev/dev-path)
 # clones a repo the first time it's asked for, and the home repos at the top: ~/Developer/<repo>.
 DEVELOPER_OWNERS = "rqbazan variableland withvariablelab"

@@ -66,22 +66,24 @@ mise -E personal dot status           # only the symlinks
 
 ## Secrets
 
-| Vault | Holds | Default set in |
+| Vault | Holds | Set in (`DOTFILES_OP_VAULT`) |
 | --- | --- | --- |
-| `dotfiles` | the shared secrets | `post-bootstrap.sh` (`DOTFILES_OP_VAULT`) |
-| `rcrd-dotfiles` | the personal Mac's | `config.personal.toml` (`DOTFILES_OP_PROFILE_VAULT`) |
-| `work-dotfiles` | the work Mac's | `config.work.toml` (`DOTFILES_OP_PROFILE_VAULT`) |
+| `rcrd-dotfiles` | every secret of the personal Mac | `config.personal.toml` |
+| `work-dotfiles` | every secret of the work Mac | `config.work.toml` |
 
-- Each Mac has a read-only service account for its two vaults: `dotfiles-personal` or `dotfiles-work`.
+- A Mac reads one vault. What both Macs use (the `github` SSH key, `context7`) is an item in each: change it in
+  both.
+- Each Mac has a read-only service account for its vault: `dotfiles-personal` or `dotfiles-work`.
   `install.sh` keeps its token in the Keychain item `dotfiles-op` (`DOTFILES_OP_KEYCHAIN_ITEM`).
-- `config/secrets/shared/<path>.tpl` and `config/secrets/<profile>/<path>.tpl` become `~/.<path>` (mode 600) on
+- `config/secrets/shared/<path>.tpl` (for both Macs) and `config/secrets/<profile>/<path>.tpl` become `~/.<path>` (mode 600) on
   every bootstrap, before the steps that use them: `env.tpl` → `~/.env`, `ssh/id_ed25519.tpl` →
   `~/.ssh/id_ed25519`. `post-bootstrap.sh` keeps a list of what it wrote
   (`~/.local/state/dotfiles/secret-files`); any other file in the way is hand-made, and is kept once as
   `~/.<path>.before-dotfiles`. A template that allows comments starts with one saying it's generated.
-- The GitHub SSH key is the `github` item (type SSH Key) in `dotfiles`; its public key is on GitHub for both
+- The GitHub SSH key is the `github` item (type SSH Key) of each vault; its public key is on GitHub for both
   authentication and signing. `?ssh-format=openssh` makes `op` write the private key in OpenSSH's format.
-- **To add a secret:** create the item in 1Password (title and field as the template will name them), add
+- **To add a secret:** create the item in 1Password (title and field as the template will name them; in both
+  vaults for a `shared` template), add
   the line, for example `export FOO="{{ op://$DOTFILES_OP_VAULT/foo/credential }}"`, add a fake value to
   `tests/mocks/1password/fixtures/vaults.json`, then `mise run bootstrap`.
 - A service account can't change its vaults: for another vault, create a new one
