@@ -8,11 +8,9 @@ idiomatic_version_file_enable_tools = ["node", "go", "terraform", "opentofu"]
 [env]
 DOTFILES_PROFILE = "work" # post-bootstrap.sh picks config/secrets/work with it
 DOTFILES_OP_VAULT = { default = "work-dotfiles" } # this Mac's 1Password vault
-# ~/Developer: a folder per GitHub owner (post-bootstrap.sh creates them), where `dev` (config/dev/dev-path)
-# clones a repo the first time it's asked for, and the home repos at the top: ~/Developer/<repo>.
-# No list of repos here: GitHub has it, and `dev`'s completion asks it (gh) on this Mac.
-DEVELOPER_OWNERS = "example-org"
-DEVELOPER_HOMES = "rqbazan/work" # work: home to example-org
+# ~/Developer's owners and home repos (DEVELOPER_OWNERS, DEVELOPER_HOMES, as in config.personal.toml) name an
+# employer: they aren't in this repo. The work Mac has them in config.local.toml, next to this file and never
+# committed (docs/runbook.md).
 
 [bootstrap.packages]
 "brew-cask:microsoft-teams" = "latest"

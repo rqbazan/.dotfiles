@@ -13,7 +13,7 @@ Every project lives in `~/Developer`, and nothing is cloned until you need it:
 | Mac | Home repos (`DEVELOPER_HOMES`) | Owners (`DEVELOPER_OWNERS`) |
 | --- | --- | --- |
 | personal | `rqbazan/vland`, home to variableland and withvariablelab | `rqbazan variableland withvariablelab` |
-| work | `rqbazan/work`, home to example-org | `example-org` |
+| work | in `config/mise/config.local.toml`, only on that Mac ([runbook](runbook.md#after-the-command)) | the same |
 
 The owners' folders exist from the first bootstrap; the repos appear as you ask for them. A home's name can't be an
 owner's, nor another home's, since they'd share a folder: rqbazan's home would be, say, `rqbazan/rcrd`.

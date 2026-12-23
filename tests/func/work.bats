@@ -10,10 +10,15 @@ load ../helpers
   for owner in rqbazan variableland withvariablelab; do [ ! -e ~/Developer/$owner ]; done
 }
 
-@test "work: ~/Developer has example-org's folder, and dev knows the home repos" {
-  [ -d ~/Developer/example-org ]
+@test "work: ~/Developer's owners and homes come from config.local.toml, which the repo never has" {
   # shellcheck disable=SC2016 # expands in that zsh
-  [ "$(terminal 'echo $DEVELOPER_HOMES')" = rqbazan/work ]
+  [ -z "$(terminal 'echo $DEVELOPER_OWNERS$DEVELOPER_HOMES')" ]
+  local file=~/.dotfiles/config/mise/config.local.toml
+  printf '[env]\nDEVELOPER_OWNERS = "test-org"\nDEVELOPER_HOMES = "test-user/home"\n' >"$file"
+  # shellcheck disable=SC2016
+  run terminal 'echo $DEVELOPER_OWNERS $DEVELOPER_HOMES'
+  rm "$file"
+  [ "$output" = "test-org test-user/home" ]
 }
 
 @test "work: projects pick their node, go, terraform and opentofu versions" {

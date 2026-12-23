@@ -46,7 +46,7 @@ How the repo works and how to change it. Testing a change: [testing](testing.md)
 | every tool's newest version | `mise run update` (`--dry-run` to look first): see [Updates](#updates) |
 | a config file | move it into `config/<tool>/` and add a line under `[dotfiles]` |
 | a secret | see [Secrets](#secrets) |
-| a home repo or a GitHub owner | a word in `DEVELOPER_HOMES` or `DEVELOPER_OWNERS` of `config.<profile>.toml`; a home's name can't be an owner's ([usage](usage.md#projects)) |
+| a home repo or a GitHub owner | a word in `DEVELOPER_HOMES` or `DEVELOPER_OWNERS` of `config.personal.toml` (the work Mac's: its `config.local.toml`, never committed); a home's name can't be an owner's ([usage](usage.md#projects)) |
 | a Finder favorite | the `favorites` list in `post-bootstrap.sh`: Finder gets exactly that list |
 | a step in `post-bootstrap.sh` | safe to repeat; report failures with `warn` (the script always exits 0); run tools with `mise exec <tool> --`; never export `op_token` |
 

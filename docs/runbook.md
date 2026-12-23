@@ -38,7 +38,10 @@ When it ends, read the list under "step(s) need attention" (see [Warnings](#warn
 
 - [ ] Open a new terminal. Your GitHub SSH key is already in `~/.ssh`, from 1Password, and git signs with it.
 - [ ] `gh auth login`. Never `gh auth setup-git`: gh already uses SSH, and it would write into this repo.
-- [ ] `dev vland` (or `dev work`): clones the home repo into `~/Developer` and goes there. Any other repo, the first
+- [ ] **Work Mac:** its GitHub owners and home repos aren't in the repo. Write them in
+      `~/.dotfiles/config/mise/config.local.toml`, which git ignores, then `mise run bootstrap`:
+      `[env]`, `DEVELOPER_OWNERS = "<owner> …"` and `DEVELOPER_HOMES = "<owner>/<repo> …"`.
+- [ ] `dev vland` (or the work Mac's home repo): clones the home repo into `~/Developer` and goes there. Any other repo, the first
       time you need it: `dev <repo>` or `dev <owner>/<repo>` (TAB lists them once gh is signed in; see
       [usage](usage.md#projects)).
 - [ ] **App Store apps:** if they were skipped, sign in to the App Store, then `mise run bootstrap`.
