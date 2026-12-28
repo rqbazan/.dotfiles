@@ -2,6 +2,6 @@
   "name": "mise-npm-install",
   "private": true,
   "dependencies": {
-    "skills": "1.7.6"
+    "heroui-cli": "3.2.1"
   }
 }

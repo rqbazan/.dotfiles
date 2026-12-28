@@ -10,29 +10,29 @@
 min_version = "2026.12.1"
 
 [tools]
-bun = "1.4.4"
-node = "24.22.2"
-"npm:@antfu/ni" = "30.6.0"
+bun = "1.5.0"
+node = "24.24.0"
+"npm:@antfu/ni" = "30.7.0"
 "npm:@variablelab/vland" = "0.4.2"
-usage = "3.5.5"
-"npm:skills" = "1.7.6"
-"npm:ctx7" = "0.11.0"
-hunk = "0.24.1"
-"npm:agent-browser" = "0.41.2"
-claude = "2.1.325" # Claude Code; it never updates itself (see [env]): bump it here
-"aqua:anomalyco/opencode" = "2.3.0" # the binary; the registry's plain "opencode" is the npm package
-pi = "1.5.2"
+usage = "3.6.0"
+"npm:skills" = "1.12.2"
+"npm:ctx7" = "0.13.9"
+hunk = "0.26.0"
+"npm:agent-browser" = "0.45.1"
+claude = "2.1.358" # Claude Code; it never updates itself (see [env]): bump it here
+"aqua:anomalyco/opencode" = "2.6.7" # the binary; the registry's plain "opencode" is the npm package
+pi = "1.12.0"
 herdr = "0.9.5"
 "github:letstri/druk" = "1.40.1"
-uv = "0.13.7"
-"pipx:claude-swap" = "1.0.0"
-terraform = "1.16.6"
-python = "3.13.17"
-lefthook = "2.2.2"
-gh = "2.103.3"
-lazygit = "0.66.3"
+uv = "0.14.0"
+"pipx:claude-swap" = "1.9.0"
+terraform = "1.17.3"
+python = "3.13.18"
+lefthook = "2.3.3"
+gh = "2.108.0"
+lazygit = "0.69.0"
 gitleaks = "8.30.1"
-1password-cli = "2.42.0"
+1password-cli = "2.44.0"
 # for the mas: entries below. mise applies packages before [tools], so on a new Mac
 # scripts/post-bootstrap.sh installs the App Store apps at the end of the same run.
 mas = "7.0.0"

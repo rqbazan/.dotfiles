@@ -19,9 +19,9 @@ DOTFILES_OP_VAULT = { default = "work-dotfiles" } # this Mac's 1Password vault
 "brew-cask:aws-vpn-client" = "latest"
 
 [tools]
-awscli = "2.39.7"
-azure-cli = "2.92.0"
-go = "1.22.0"
-opentofu = "1.13.9"
+awscli = "2.44.8"
+azure-cli = "2.94.1"
+go = "1.22.12"
+opentofu = "1.13.13"
 pnpm = "10.25.0"
 "npm:@variablelab/portless" = "0.0.6"

@@ -3,32 +3,31 @@
 lockfile_version = 4
 
 [[tools.awscli]]
-version = "2.39.7"
+version = "2.44.8"
 backend = "aqua:aws/aws-cli"
-specifiers = ["2.39.7"]
+specifiers = ["2.44.8"]
 
 [tools.awscli."platforms.macos-arm64"]
-checksum = "sha256:a6d419ec5ce460101499246c9ee8a8a6020e43b7cf6355a388274f5127f2e99f"
-url = "https://awscli.amazonaws.com/AWSCLIV2-2.39.7.pkg"
+checksum = "sha256:acd55a7f008deb7d7e76a8e2bb6ea59e699f6765fa4af69a042d8db30b9d27b0"
+url = "https://awscli.amazonaws.com/AWSCLIV2-2.44.8.pkg"
 
 [[tools.azure-cli]]
-version = "2.92.0"
+version = "2.94.1"
 backend = "pypi:azure-cli"
-specifiers = ["2.92.0"]
-uv = { path = "locks/mise.work/azure-cli/2.92.0~a837e014", digest = "sha256:8cd190764d8d932b60f963508a9833a7083bda920e0681905b554e13f4f5b83c" }
+specifiers = ["2.94.1"]
 
 [tools.azure-cli.options]
 dependency_prereleases = "allow"
 with = '["pip"]'
 
 [[tools.go]]
-version = "1.22.0"
+version = "1.22.12"
 backend = "core:go"
-specifiers = ["1.22.0"]
+specifiers = ["1.22.12"]
 
 [tools.go."platforms.macos-arm64"]
-checksum = "sha256:bf8e388b09134164717cd52d3285a4ab3b68691b80515212da0e9f56f518fb1e"
-url = "https://dl.google.com/go/go1.22.0.darwin-arm64.tar.gz"
+checksum = "sha256:416c35218edb9d20990b5d8fc87be655d8b39926f15524ea35c66ee70273050d"
+url = "https://dl.google.com/go/go1.22.12.darwin-arm64.tar.gz"
 
 [[tools."npm:@variablelab/portless"]]
 version = "0.0.6"
@@ -40,15 +39,15 @@ specifiers = ["0.0.6"]
 repository = "github.com/withvariablelab/portless"
 
 [[tools.opentofu]]
-version = "1.13.9"
+version = "1.13.13"
 backend = "aqua:opentofu/opentofu"
-specifiers = ["1.13.9"]
+specifiers = ["1.13.13"]
 
 [tools.opentofu."platforms.macos-arm64"]
-checksum = "sha256:496f4c3064b5c3bff79174b3dae4faaf65a66774eb8e2bf074f895412c5f124f"
+checksum = "sha256:adc367bc4250e6654d937750c45c9d07eab312ada42dabbb9c5d52faaa0e1268"
 checksum_source = "mise-versions"
-url = "https://github.com/opentofu/opentofu/releases/download/v1.13.9/tofu_1.13.9_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/opentofu/opentofu/releases/assets/714325678"
+url = "https://github.com/opentofu/opentofu/releases/download/v1.13.13/tofu_1.13.13_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/opentofu/opentofu/releases/assets/922252302"
 
 [[tools.pnpm]]
 version = "10.25.0"
