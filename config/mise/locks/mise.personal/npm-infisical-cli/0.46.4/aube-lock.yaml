@@ -9,13 +9,13 @@ importers:
   .:
     dependencies:
       '@infisical/cli':
-        specifier: 0.44.1
-        version: 0.44.1
+        specifier: 0.46.4
+        version: 0.46.4
 
 packages:
 
-  '@infisical/cli@0.44.1':
-    resolution: {integrity: sha512-n7mylXyBCOuZC8b5dK59zVfmCaNtF+LktraopLATB4ARlfkUfPvGJZPvJKjbI/ncVJDfXB/LDegYbN9yTOYh5w==}
+  '@infisical/cli@0.46.4':
+    resolution: {integrity: sha512-BaOEh0dHyCIIITfrW3gLPs+LE0v4tll1b1M76M4jQttvsd596uUXSOdGFh36gWYZ60iUEEs2wEd+iMvlVMZqEg==}
     hasBin: true
 
   '@isaacs/fs-minipass@4.0.1':
@@ -37,8 +37,8 @@ packages:
   pend@1.2.0:
     resolution: {integrity: sha512-F3asv42UuXchdzt+xXqfW1OGlVBe+mxa2mqI0pg5yAHZPvFmY3Y6drSf/GQ1A86WgWEN9Kzh/WrgKa6iGcHXLg==}
 
-  tar@7.5.23:
-    resolution: {integrity: sha512-lkukzdoGngZHJZXxW4S/E4Fp9ghTDlyZXrQGRNoJ/LXvDKcXUTq2sg5yQe74po7Voea6n/IN09+wE/QvJMiifA==}
+  tar@7.5.24:
+    resolution: {integrity: sha512-to/OxuCk5DeVONcjjODT7aeoRq5NIPPlfPc0tNML+wLlnf6u5BcJz97Uukv3pT3jzorkFhUevylkAiBr+ZmV2w==}
     engines: {node: '>=18'}
 
   yallist@5.0.0:
@@ -51,9 +51,9 @@ packages:
 
 snapshots:
 
-  '@infisical/cli@0.44.1':
+  '@infisical/cli@0.46.4':
     dependencies:
-      tar: 7.5.23
+      tar: 7.5.24
       yauzl: 3.4.0
 
   '@isaacs/fs-minipass@4.0.1':
@@ -70,7 +70,7 @@ snapshots:
 
   pend@1.2.0: {}
 
-  tar@7.5.23:
+  tar@7.5.24:
     dependencies:
       '@isaacs/fs-minipass': 4.0.1
       chownr: 3.0.0

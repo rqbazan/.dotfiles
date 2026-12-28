@@ -8,9 +8,9 @@
 
 [tools]
 pnpm = "12.16.1" # the version the vland repos pin (devEngines onFail: error)
-"npm:portless" = "0.17.0"
-"npm:@infisical/cli" = "0.44.1"
-"npm:heroui-cli" = "3.2.0"
+"npm:portless" = "0.19.0"
+"npm:@infisical/cli" = "0.46.4"
+"npm:heroui-cli" = "3.2.1"
 
 [settings]
 # read .nvmrc / .node-version and .terraform-version in projects
